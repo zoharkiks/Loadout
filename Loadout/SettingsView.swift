@@ -349,11 +349,14 @@ struct ProfileEditor: View {
                 PathList(paths: $profile.dockApps, emptyText: "No apps yet, so applying leaves your Dock as it is. Add apps, or pick them from your current Dock.")
                 CardDivider()
                 SubsectionHeader(title: "Folders") {
+                    Button("Add Smart Folders…") { add(to: \.dockFolders, pick(types: [.smartFolder])) }
+                        .buttonStyle(GlassCapsuleStyle())
+                        .help("Add searches you saved in Finder")
                     Button("Add Folders…") { add(to: \.dockFolders, pick(types: nil)) }
                         .buttonStyle(GlassCapsuleStyle())
                 }
                 PathList(paths: $profile.dockFolders, emptyText: "No folders. They appear as stacks next to the Trash.") { path in
-                    AnyView(FolderStyleMenu(style: folderStyle(for: path)))
+                    AnyView(FolderStyleMenu(style: folderStyle(for: path), isSmartFolder: SmartFolder.isSmartFolder(path)))
                 }
             }
         }
@@ -462,6 +465,8 @@ struct ProfileEditor: View {
             panel.allowedContentTypes = types
             if types == [.application] {
                 panel.directoryURL = URL(fileURLWithPath: "/Applications")
+            } else if types == [.smartFolder] {
+                panel.directoryURL = SmartFolder.defaultLocation
             }
         } else {
             panel.canChooseFiles = false
@@ -469,6 +474,10 @@ struct ProfileEditor: View {
         }
         return panel.runModal() == .OK ? panel.urls.map(\.path) : []
     }
+}
+
+private extension UTType {
+    static let smartFolder = UTType(filenameExtension: SmartFolder.pathExtension) ?? .data
 }
 
 // MARK: - Building blocks
@@ -581,6 +590,7 @@ struct PathList: View {
 /// A row's display name: the app or folder name, or the spacer's size.
 func dockItemName(_ entry: String) -> String {
     DockSpacer(entry: entry)?.title
+        ?? SmartFolder.name(entry)
         ?? FileManager.default.displayName(atPath: entry).replacingOccurrences(of: ".app", with: "")
 }
 
@@ -647,11 +657,13 @@ private struct PathRow: View {
 /// The Dock's right-click options for one folder: sort order, stack or folder, and view style.
 private struct FolderStyleMenu: View {
     @Binding var style: DockFolderStyle
+    var isSmartFolder = false
 
     var body: some View {
         Menu {
             Picker("Sort By", selection: $style.arrangement) {
-                ForEach(DockFolderStyle.Arrangement.allCases, id: \.self) { Text($0.title).tag($0) }
+                ForEach(isSmartFolder ? DockFolderStyle.Arrangement.smartFolderCases : DockFolderStyle.Arrangement.allCases,
+                        id: \.self) { Text($0.title(inSmartFolder: isSmartFolder)).tag($0) }
             }
             Picker("Display As", selection: $style.displayAs) {
                 ForEach(DockFolderStyle.DisplayAs.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -660,7 +672,7 @@ private struct FolderStyleMenu: View {
                 ForEach(DockFolderStyle.ShowAs.allCases, id: \.self) { Text($0.title).tag($0) }
             }
         } label: {
-            Text("\(style.displayAs.title) · \(style.arrangement.title) · \(style.showAs.title)")
+            Text("\(style.displayAs.title) · \(style.arrangement.title(inSmartFolder: isSmartFolder)) · \(style.showAs.title)")
                 .font(.system(size: 11, weight: .medium))
         }
         .menuStyle(.button)

@@ -65,7 +65,7 @@ The first launch walks you through these steps.
 ![The five welcome screens, in light and dark mode](docs/onboarding.jpg)
 
 1. Click the Loadout icon in the menu bar, then the gear › **Edit Profiles…**, and click **New Profile** (for example "Work").
-2. Under **Dock**, use **Add from Current Dock…** or **Add Apps…** / **Add Folders…**. Drag rows to reorder them. To add a gap between apps, click the dashed-square button next to **Add Apps…**. To change how a folder looks in the Dock, click the settings shown on its row.
+2. Under **Dock**, use **Add from Current Dock…** or **Add Apps…** / **Add Folders…** / **Add Smart Folders…**. Drag rows to reorder them. To add a gap between apps, click the dashed-square button next to **Add Apps…**. To change how a folder looks in the Dock, click the settings shown on its row.
 3. Under **Wallpaper**, choose an image or drop one onto the card.
 4. On the profile you want back when a Focus ends, turn on **Use when no Focus is on**.
 5. In **System Settings › Focus**, open a Focus, choose **Add Filter › Loadout**, and pick the profile.
@@ -76,6 +76,7 @@ You can also apply profiles by hand from the menu bar, or with the **Apply Loado
 ## How it works
 
 - The Dock is changed through the `com.apple.dock` preferences, then the Dock restarts (a short flicker), the same way `dockutil` does. That's why the app isn't sandboxed.
+- Smart Folders (searches saved in Finder) switch with your profiles too. One that no profile lists stays in the Dock whichever profile is on.
 - A profile with no apps and no folders never touches your Dock, so an unfinished profile can't empty it.
 - The wallpaper is set on every display, for the current Space only (a macOS limitation).
 - Profiles are stored in `~/Library/Application Support/Loadout/profiles.json`.
