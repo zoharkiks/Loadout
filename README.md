@@ -10,7 +10,7 @@ Loadout is a menu bar app. When a Focus turns on, it swaps your Dock apps, Dock 
 
 ![The Loadout menu bar panel: the active Work profile, and the list of profiles](docs/menu-bar.jpg)
 
-https://github.com/user-attachments/assets/2f1369d0-5e69-404c-a2d8-19ffaa8f47e0
+https://github.com/user-attachments/assets/5e1fc1df-34e1-4430-abbf-d8f3026f5b3a
 
 ## Features
 
