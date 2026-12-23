@@ -6,16 +6,67 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F0CE00000000000000000001 /* LoadoutFocus.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = F0CE00000000000000000002 /* LoadoutFocus.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F0CE00000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F0CD0000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F0CE00000000000000000006;
+			remoteInfo = LoadoutFocus;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F0CE00000000000000000004 /* Embed ExtensionKit Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				F0CE00000000000000000001 /* LoadoutFocus.appex in Embed ExtensionKit Extensions */,
+			);
+			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		F0CE00000000000000000002 /* LoadoutFocus.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = LoadoutFocus.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0CE0000000000000000000E /* LoadoutFocus-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "LoadoutFocus-Info.plist"; sourceTree = "<group>"; };
+		F0CE0000000000000000000F /* LoadoutFocus.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LoadoutFocus.entitlements; sourceTree = "<group>"; };
 		F0CD00000000000000000001 /* Loadout.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Loadout.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F0CE00000000000000000005 /* Exceptions for "Loadout" folder in "LoadoutFocus" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Intents.swift,
+				Profiles.swift,
+				Theme.swift,
+			);
+			target = F0CE00000000000000000006 /* LoadoutFocus */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		F0CD00000000000000000002 /* Loadout */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Loadout; sourceTree = "<group>"; };
+		F0CE00000000000000000007 /* LoadoutFocus */ = {isa = PBXFileSystemSynchronizedRootGroup; path = LoadoutFocus; sourceTree = "<group>"; };
+		F0CD00000000000000000002 /* Loadout */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (F0CE00000000000000000005 /* Exceptions for "Loadout" folder in "LoadoutFocus" target */, ); path = Loadout; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		F0CD00000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F0CE0000000000000000000B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -29,6 +80,9 @@
 			isa = PBXGroup;
 			children = (
 				F0CD00000000000000000002 /* Loadout */,
+				F0CE00000000000000000007 /* LoadoutFocus */,
+				F0CE0000000000000000000E /* LoadoutFocus-Info.plist */,
+				F0CE0000000000000000000F /* LoadoutFocus.entitlements */,
 				F0CD00000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -37,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				F0CD00000000000000000001 /* Loadout.app */,
+				F0CE00000000000000000002 /* LoadoutFocus.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -51,10 +106,12 @@
 				F0CD00000000000000000008 /* Sources */,
 				F0CD00000000000000000003 /* Frameworks */,
 				F0CD00000000000000000009 /* Resources */,
+				F0CE00000000000000000004 /* Embed ExtensionKit Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F0CE00000000000000000008 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				F0CD00000000000000000002 /* Loadout */,
@@ -65,6 +122,27 @@
 			productName = Loadout;
 			productReference = F0CD00000000000000000001 /* Loadout.app */;
 			productType = "com.apple.product-type.application";
+		};
+		F0CE00000000000000000006 /* LoadoutFocus */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F0CE00000000000000000009 /* Build configuration list for PBXNativeTarget "LoadoutFocus" */;
+			buildPhases = (
+				F0CE0000000000000000000A /* Sources */,
+				F0CE0000000000000000000B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F0CE00000000000000000007 /* LoadoutFocus */,
+			);
+			name = LoadoutFocus;
+			packageProductDependencies = (
+			);
+			productName = LoadoutFocus;
+			productReference = F0CE00000000000000000002 /* LoadoutFocus.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -96,6 +174,7 @@
 			projectRoot = "";
 			targets = (
 				F0CD00000000000000000006 /* Loadout */,
+				F0CE00000000000000000006 /* LoadoutFocus */,
 			);
 		};
 /* End PBXProject section */
@@ -118,7 +197,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F0CE0000000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F0CE00000000000000000008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F0CE00000000000000000006 /* LoadoutFocus */;
+			targetProxy = F0CE00000000000000000003 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		F0CD0000000000000000000C /* Debug */ = {
@@ -208,6 +302,58 @@
 			};
 			name = Release;
 		};
+		F0CE0000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LoadoutFocus.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = AKRY66M4K8;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "LoadoutFocus-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Loadout;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zoharkiks.Loadout.Focus;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FOCUS_EXTENSION";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F0CE0000000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LoadoutFocus.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = AKRY66M4K8;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "LoadoutFocus-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Loadout;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zoharkiks.Loadout.Focus;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FOCUS_EXTENSION";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -225,6 +371,15 @@
 			buildConfigurations = (
 				F0CD0000000000000000000C /* Debug */,
 				F0CD0000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F0CE00000000000000000009 /* Build configuration list for PBXNativeTarget "LoadoutFocus" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F0CE0000000000000000000C /* Debug */,
+				F0CE0000000000000000000D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

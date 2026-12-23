@@ -140,7 +140,14 @@ final class ProfileStore: ObservableObject {
     // MARK: Persistence
 
     nonisolated static var fileURL: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        #if FOCUS_EXTENSION
+        // The extension is sandboxed, so the usual lookup points into its own container.
+        let support = URL(fileURLWithPath: String(cString: getpwuid(getuid()).pointee.pw_dir))
+            .appendingPathComponent("Library/Application Support", isDirectory: true)
+        #else
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        #endif
+        return support
             .appendingPathComponent("Loadout", isDirectory: true)
             .appendingPathComponent("profiles.json")
     }
