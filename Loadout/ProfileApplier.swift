@@ -85,7 +85,9 @@ final class ProfileApplier: ObservableObject {
         // An empty list almost always means "not set up yet", so leave the Dock alone rather than wipe it.
         if profile.changesDock, !(profile.dockAppPaths.isEmpty && profile.dockFolders.isEmpty) {
             DockManager.setDock(apps: profile.dockApps, folders: profile.dockFolders,
-                                folderStyles: profile.folderStyles ?? [:])
+                                folderStyles: profile.folderStyles ?? [:],
+                                managedFolders: Set(ProfileStore.shared.library.profiles
+                                    .filter(\.changesDock).flatMap(\.dockFolders)))
         }
         if profile.changesWallpaper, let path = profile.wallpaperPath {
             do {

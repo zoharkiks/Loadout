@@ -7,7 +7,7 @@ struct Profile: Codable, Identifiable, Hashable {
     var changesDock = true
     /// Absolute paths to `.app` bundles in Dock order, mixed with `DockSpacer` entries.
     var dockApps: [String] = []
-    /// Absolute paths to folders shown as stacks on the right side of the Dock.
+    /// Absolute paths to folders and Smart Folders shown as stacks on the right side of the Dock.
     var dockFolders: [String] = []
     /// Per-folder stack settings, keyed by folder path. A folder with no entry keeps whatever the Dock has.
     /// Optional so profiles saved before this existed still decode.
@@ -59,6 +59,25 @@ enum DockSpacer: String, CaseIterable {
     var title: String { self == .small ? "Small Spacer" : "Spacer" }
 }
 
+/// A search saved in Finder. It's a `.savedSearch` file, but the Dock shows its results as a stack.
+enum SmartFolder {
+    static let pathExtension = "savedSearch"
+
+    /// Where Finder saves Smart Folders unless told otherwise.
+    static var defaultLocation: URL {
+        URL.libraryDirectory.appendingPathComponent("Saved Searches", isDirectory: true)
+    }
+
+    static func isSmartFolder(_ path: String) -> Bool {
+        (path as NSString).pathExtension.caseInsensitiveCompare(pathExtension) == .orderedSame
+    }
+
+    /// The file name without its extension, or `nil` if this isn't a Smart Folder.
+    static func name(_ path: String) -> String? {
+        isSmartFolder(path) ? ((path as NSString).lastPathComponent as NSString).deletingPathExtension : nil
+    }
+}
+
 /// How a folder stack looks in the Dock: the same three choices as the Dock's right-click menu.
 /// Raw values are the ones the Dock stores in `com.apple.dock`.
 struct DockFolderStyle: Codable, Hashable {
@@ -73,6 +92,14 @@ struct DockFolderStyle: Codable, Hashable {
             case .dateCreated: "Date Created"
             case .kind: "Kind"
             }
+        }
+
+        /// The sort orders the Dock offers for Smart Folders. It has no Date Added there,
+        /// and uses the value that means Kind for a normal folder as Last Opened.
+        static let smartFolderCases: [Arrangement] = [.name, .dateModified, .dateCreated, .kind]
+
+        func title(inSmartFolder: Bool) -> String {
+            inSmartFolder && self == .kind ? "Last Opened" : title
         }
     }
 
