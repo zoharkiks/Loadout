@@ -23,6 +23,12 @@ enum ProfileTint: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+extension Color {
+    static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
+        Color(red: red, green: green, blue: blue)
+    }
+}
+
 enum ProfileSymbols {
     static let all = [
         "briefcase.fill", "house.fill", "gamecontroller.fill", "moon.fill",

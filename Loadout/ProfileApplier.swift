@@ -1,3 +1,4 @@
+import AppIntents
 import AppKit
 
 enum ActivationSource: String {
@@ -18,6 +19,7 @@ final class ProfileApplier: ObservableObject {
     private enum Keys {
         static let profile = "activeProfileID"
         static let source = "activationSource"
+        static let focusProfile = "lastFocusProfileID"
     }
 
     /// Restores what was active when the app last quit, so the panel isn't blank after a relaunch.
@@ -25,6 +27,37 @@ final class ProfileApplier: ObservableObject {
         let defaults = UserDefaults.standard
         activeProfileID = defaults.string(forKey: Keys.profile).flatMap(UUID.init(uuidString:))
         activationSource = defaults.string(forKey: Keys.source).flatMap(ActivationSource.init(rawValue:))
+    }
+
+    /// The profile the last handled Focus change asked for, or `nil` if that change was a Focus turning off.
+    private var lastFocusProfileID: UUID? {
+        get {
+            // Nothing stored yet when updating from a version that didn't track this.
+            guard let stored = UserDefaults.standard.string(forKey: Keys.focusProfile) else {
+                let store = ProfileStore.shared
+                return activationSource == .focus && activeProfileID != store.library.defaultProfileID
+                    ? activeProfileID : nil
+            }
+            return UUID(uuidString: stored)
+        }
+        set { UserDefaults.standard.set(newValue?.uuidString ?? "", forKey: Keys.focusProfile) }
+    }
+
+    /// Runs at launch, and when our Focus extension wakes the app because it wasn't running for a Focus change.
+    /// Only acts if the Focus really changed, so a profile picked by hand survives a relaunch.
+    func catchUpWithFocus() async {
+        let current: UUID?
+        do {
+            current = try await LoadoutFilter.current.profile?.id
+        } catch SetFocusFilterIntentError.notFound {
+            current = nil // No Focus that uses Loadout is on.
+        } catch {
+            NSLog("Loadout: couldn't read the current Focus: \(error)")
+            return
+        }
+        // A live change that arrived in the meantime is newer than what we just read.
+        guard pendingTask == nil, current != lastFocusProfileID else { return }
+        focusChanged(to: current)
     }
 
     /// Called by the Focus filter. `nil` means the Focus that used Loadout turned off.
@@ -39,6 +72,7 @@ final class ProfileApplier: ObservableObject {
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
             pendingTask = nil
+            lastFocusProfileID = profileID
             let store = ProfileStore.shared
             if let profile = store.profile(id: profileID) ?? store.defaultProfile {
                 apply(profile, source: .focus)

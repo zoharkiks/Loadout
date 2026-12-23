@@ -19,13 +19,19 @@ struct ProfileEntity: AppEntity {
 
 struct ProfileQuery: EntityQuery {
     func entities(for identifiers: [UUID]) async throws -> [ProfileEntity] {
-        ProfileStore.loadFromDisk().profiles
+        #if !FOCUS_EXTENSION
+        await MainActor.run { AppDelegate.ranIntent = true }
+        #endif
+        return ProfileStore.loadFromDisk().profiles
             .filter { identifiers.contains($0.id) }
             .map(ProfileEntity.init)
     }
 
     func suggestedEntities() async throws -> [ProfileEntity] {
-        ProfileStore.loadFromDisk().profiles.map(ProfileEntity.init)
+        #if !FOCUS_EXTENSION
+        await MainActor.run { AppDelegate.ranIntent = true }
+        #endif
+        return ProfileStore.loadFromDisk().profiles.map(ProfileEntity.init)
     }
 }
 
@@ -45,12 +51,20 @@ struct LoadoutFilter: SetFocusFilterIntent {
     }
 
     func perform() async throws -> some IntentResult {
+        #if FOCUS_EXTENSION
+        try await LoadoutWaker.wake()
+        #else
         let id = profile?.id
-        await MainActor.run { ProfileApplier.shared.focusChanged(to: id) }
+        await MainActor.run {
+            AppDelegate.ranIntent = true
+            ProfileApplier.shared.focusChanged(to: id)
+        }
+        #endif
         return .result()
     }
 }
 
+#if !FOCUS_EXTENSION
 /// Lets Shortcuts (including "When Focus turns on" automations) apply a profile directly.
 struct ApplyProfileIntent: AppIntent {
     static var title: LocalizedStringResource = "Apply Loadout Profile"
@@ -61,6 +75,7 @@ struct ApplyProfileIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         let id = profile.id
         await MainActor.run {
+            AppDelegate.ranIntent = true
             if let profile = ProfileStore.shared.profile(id: id) {
                 ProfileApplier.shared.apply(profile, source: .shortcut)
             }
@@ -68,3 +83,4 @@ struct ApplyProfileIntent: AppIntent {
         return .result()
     }
 }
+#endif

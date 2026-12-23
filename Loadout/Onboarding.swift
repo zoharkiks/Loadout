@@ -237,12 +237,6 @@ enum Onboarding {
     }
 }
 
-extension Color {
-    static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
-        Color(red: red, green: green, blue: blue)
-    }
-}
-
 /// Slowly drifting pastel mesh that fades into the card colour at the bottom.
 private struct GradientHeader: View {
     let palette: [Color]

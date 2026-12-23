@@ -2,10 +2,14 @@ import SwiftUI
 
 @main
 struct LoadoutApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @Environment(\.openWindow) private var openWindow
     @StateObject private var store = ProfileStore.shared
     @StateObject private var applier = ProfileApplier.shared
 
     var body: some Scene {
+        let _ = appDelegate.openMainWindow = { openWindow(id: "main") }
+
         MenuBarExtra {
             MenuPanel()
                 .environmentObject(store)
@@ -37,6 +41,49 @@ struct LoadoutApp: App {
     }
 }
 
+/// Opens the main window when someone launches Loadout from Finder, Spotlight or Launchpad.
+/// macOS lets people hide our menu bar icon, and then this is the only way to reach the app.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    var openMainWindow: (() -> Void)?
+
+    /// Set when macOS runs one of our intents, which can launch the app in the background.
+    static var ranIntent = false
+
+    /// True while handling an open from login or from our Focus extension, neither of which should show a window.
+    private static var isSilentOpen: Bool {
+        NSAppleEventManager.shared().currentAppleEvent?
+            .paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == keyAELaunchedAsLogInItem
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let isDefaultLaunch = notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool ?? true
+        let mayShowWindow = isDefaultLaunch && !Self.isSilentOpen
+            && UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+        // A launch for a shortcut can look like a normal one,
+        // so give the intent a moment to arrive before showing a window.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            if mayShowWindow, !Self.ranIntent, !WindowActivation.hasOpenWindows {
+                self.openMainWindow?()
+            }
+            // After the check above, because reading the Focus can run our profile query and set `ranIntent`.
+            Task { await ProfileApplier.shared.catchUpWithFocus() }
+        }
+    }
+
+    /// Runs when the app is opened while it's already running.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if Self.isSilentOpen {
+            Task { await ProfileApplier.shared.catchUpWithFocus() }
+            return false
+        }
+        // With a window already open (or minimised), the system brings it forward by itself.
+        guard !WindowActivation.hasOpenWindows else { return true }
+        openMainWindow?()
+        return false
+    }
+}
+
 /// A menu-bar-only app has no menu bar of its own, so moving the mouse to the top of the screen hands
 /// the menu bar (and focus) to another app and our window drops behind it. While any of our windows
 /// is open, act like a normal app instead: own menu bar, Dock icon, ⌘-Tab. Go back to menu-bar-only
@@ -44,6 +91,7 @@ struct LoadoutApp: App {
 @MainActor
 enum WindowActivation {
     private static var openWindows = 0
+    static var hasOpenWindows: Bool { openWindows > 0 }
 
     static func windowOpened() {
         openWindows += 1
